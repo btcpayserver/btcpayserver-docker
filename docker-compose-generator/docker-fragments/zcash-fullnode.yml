@@ -31,6 +31,9 @@ services:
     environment:
       BTCPAY_ZEC_WALLET_BACKEND_TYPE: ZkoolGraphQL
       BTCPAY_ZEC_WALLET_GRAPHQL_URI: http://zkool_graphql:8000/graphql
+      BTCPAY_ZEC_WALLET_DAEMON_WALLETDIR: /root/zec_wallet
+    volumes:
+      - zec_wallet:/root/zec_wallet:ro
 
   zebra:
     container_name: zebra
@@ -90,7 +93,9 @@ configs:
     file: ./zcash.conf
 
 volumes:
+  # zec_wallet remains for now to keep the legacy wallet volume available for recovery
   zec_graphql_wallet:
+  zec_wallet:
   zebrad-cache:
     driver: local
 
