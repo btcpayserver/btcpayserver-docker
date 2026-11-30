@@ -530,12 +530,6 @@ namespace DockerFileBuildHelper
                     dockerInfo.DockerFilePathARM64v8 = $"Dockerfile";
                     dockerInfo.GitRef = image.Tag.Replace("-path-prefix", "");
                     break;
-                case "podcastindexorg/podcasting20-helipad":
-                    dockerInfo.DockerFilePath = "Dockerfile";
-                    dockerInfo.DockerFilePathARM64v8 = "Dockerfile";
-                    dockerInfo.GitLink = "https://github.com/Podcastindex-org/helipad";
-                    dockerInfo.GitRef = $"v{image.Tag.TrimStart('v')}";
-                    break;
                 case "kukks/nnostr-relay":
                     dockerInfo.DockerFilePath = $"Relay/Dockerfile";
                     dockerInfo.DockerFilePathARM32v7 = $"Relay/Dockerfile";
