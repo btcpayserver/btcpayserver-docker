@@ -2,7 +2,7 @@ services:
   zkool_graphql:
     restart: unless-stopped
     init: true
-    image: hhanh00/zkool-graphql:6.37.0
+    image: hhanh00/zkool-graphql:6.38.0
     command:
       - --db-path
       - /data/zec-graphql.db
