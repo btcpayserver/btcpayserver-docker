@@ -64,8 +64,8 @@ phoenix-cli.sh getinfo            # Phoenixd
 ## LND Options
 
 LND-specific fragments include auto-compaction, autopilot, keysend, watchtower
-server, and watchtower client. Browser applications such as Lightning Terminal,
-ThunderHub, and Helipad also require LND. See the [fragment
+server, and watchtower client. Browser applications such as Lightning Terminal
+and ThunderHub also require LND. See the [fragment
 catalog](./fragments.md) for dependencies and exposed ports.
 
 ## Backups
