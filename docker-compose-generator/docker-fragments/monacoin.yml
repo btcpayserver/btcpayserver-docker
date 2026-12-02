@@ -10,6 +10,7 @@ services:
         rpcbind=0.0.0.0:43782
         rpcallowip=0.0.0.0/0
         port=39388
+        discover=0
         whitelist=0.0.0.0/0
     expose:
       - "43782"

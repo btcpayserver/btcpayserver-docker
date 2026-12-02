@@ -11,6 +11,7 @@ services:
         server=1
         rpcport=22555
         port=22556
+        discover=0
         whitelist=0.0.0.0/0
         # Reducing memory usage of dogecoind. Don't try running this container without at least 2 GB of memory
         # https://www.reddit.com/r/dogecoin/comments/5wynqe/reducing_memory_usage_of_dogecoind/
