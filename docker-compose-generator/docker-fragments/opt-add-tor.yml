@@ -45,7 +45,7 @@ services:
 
   tor:
     restart: unless-stopped
-    image: btcpayserver/tor:0.4.9.17
+    image: btcpayserver/tor:0.4.9.18
     container_name: tor
     environment:
       TOR_PASSWORD_FILE: /run/secrets/tor_password
