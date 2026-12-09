@@ -2,7 +2,7 @@ services:
   dashd:
     restart: unless-stopped
     container_name: btcpayserver_dashd
-    image: btcpayserver/dash:23.1.2
+    image: btcpayserver/dash:24.0.5
     environment:
       # rpcport and rpcbind seems duplicates, but they are not
       # rpcport is using by some tooling to automatically get
