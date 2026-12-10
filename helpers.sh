@@ -307,6 +307,15 @@ for variable in "${BTCPAY_ENV_VARIABLES[@]}"; do
     fi
 done
 
+# Older profiles load .env with export "$line", preserving literal quotes.
+# Tokens used to lose those quotes during Compose command splitting; environment
+# values do not. Repair only this token, without evaluating .env as shell code.
+case "${CLOUDFLARE_TUNNEL_TOKEN-}" in
+    \"*\"|\'*\')
+        export CLOUDFLARE_TUNNEL_TOKEN="${CLOUDFLARE_TUNNEL_TOKEN:1:${#CLOUDFLARE_TUNNEL_TOKEN}-2}"
+        ;;
+esac
+
 sshd_config="/etc/ssh/sshd_config"
 if [[ -f "$sshd_config" ]] && \
    ! btcpay_fragment_is_excluded btcpay-host && \
