@@ -425,7 +425,7 @@ namespace DockerFileBuildHelper
                     dockerInfo.DockerFilePathARM32v7 = $"mainline/debian/Dockerfile";
                     dockerInfo.DockerFilePathARM64v8 = $"mainline/debian/Dockerfile";
                     dockerInfo.GitLink = "https://github.com/nginx/docker-nginx";
-                    dockerInfo.GitRef = "d6e8ee84e5fa87b7279a3a25b0b6de7d55c24f3e";
+                    dockerInfo.GitRef = "0f97ccfcfb9b2c1947583e741d33ee2535953ffa";
                     dockerInfo.SupportedByUs = true;
                     break;
                 case "docker-gen":
