@@ -332,6 +332,11 @@ namespace DockerFileBuildHelper
                     dockerInfo.GitRef = $"Monero/{image.Tag}";
                     dockerInfo.SupportedByUs = true;
                     break;
+                case "vtnerd/monero-lws":
+                    dockerInfo.DockerFilePath = "Dockerfile";
+                    dockerInfo.GitLink = "https://github.com/vtnerd/monero-lws";
+                    dockerInfo.GitRef = image.Tag;
+                    break;
                 case "bitcoin":
                 {
                     var tagNoRevision = image.Tag.Split('-').First();
