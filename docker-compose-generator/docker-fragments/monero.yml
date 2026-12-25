@@ -3,29 +3,72 @@ services:
     restart: unless-stopped
     container_name: btcpayserver_monerod
     image: btcpayserver/monero:0.18.5.5
-    command: monerod --rpc-bind-ip=0.0.0.0 --confirm-external-bind --rpc-bind-port=18081 --non-interactive --block-notify="/bin/sh ./scripts/notifier.sh -sS -X GET http://btcpayserver:49392/monerolikedaemoncallback/block?cryptoCode=xmr&hash=%s" --hide-my-port --prune-blockchain --enable-dns-blocklist
+    command: monerod --rpc-bind-ip=0.0.0.0 --confirm-external-bind --rpc-bind-port=18081 --non-interactive --block-notify="/bin/sh ./scripts/notifier.sh -sS -X GET http://btcpayserver:49392/monerolikedaemoncallback/block?cryptoCode=xmr&hash=%s" --hide-my-port --prune-blockchain --enable-dns-blocklist --zmq-rpc-bind-ip=0.0.0.0 --confirm-zmq-rpc-external-bind --zmq-rpc-bind-port=18082 --zmq-pub=tcp://0.0.0.0:18084
     expose:
       - "18081"
+      - "18082"
+      - "18084"
     volumes:
       - "xmr_data:/data"
-  monerod_wallet:
+
+  lws:
     restart: unless-stopped
-    container_name: btcpayserver_monero_wallet
-    image: btcpayserver/monero:0.18.5.5
-    command: monero-wallet-rpc --rpc-bind-ip=0.0.0.0 --disable-rpc-login --confirm-external-bind --rpc-bind-port=18082 --non-interactive --trusted-daemon --daemon-address=monerod:18081 --wallet-dir=/wallet --tx-notify="/bin/sh ./scripts/notifier.sh -sS -X GET http://btcpayserver:49392/monerolikedaemoncallback/tx?cryptoCode=xmr&hash=%s"
+    container_name: btcpayserver_monero_lws
+    image: vtnerd/monero-lws:v1.0.6
+    command: --daemon=tcp://monerod:18082 --sub=tcp://monerod:18084 --log-level=4 --rest-server=http://0.0.0.0:18443 --admin-rest-server=http://0.0.0.0:18444 --zmq-pub=tcp://0.0.0.0:15556 --confirm-external-bind --max-subaddresses=10000 --auto-accept-creation
     expose:
-      - "18082"
+      - "18443"
+      - "18444"
+      - "15556"
     volumes:
-      - "xmr_wallet:/wallet"
+      - "xmr_lws_data:/home/monero-lws/.bitmonero/light_wallet_server"
     depends_on:
       - monerod
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/18444"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  lws-init:
+    container_name: btcpayserver_monero_lws_init
+    image: vtnerd/monero-lws:v1.0.6
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        umask 077
+        dir=/home/monero-lws/.bitmonero
+        if [ ! -s "$$dir/admin.key" ]; then
+          result="$$(monero-lws-admin create_admin)"
+          key="$$(printf '%s' "$$result" | sed -n 's/.*"key":"\([^"]*\)".*/\1/p')"
+          test -n "$$key"
+          printf '%s' "$$key" > "$$dir/admin.key.tmp"
+          mv "$$dir/admin.key.tmp" "$$dir/admin.key"
+        fi
+    volumes:
+      - "xmr_lws_admin:/home/monero-lws/.bitmonero"
+      - "xmr_lws_data:/home/monero-lws/.bitmonero/light_wallet_server"
+    depends_on:
+      lws:
+        condition: service_healthy
+    restart: "no"
+
   btcpayserver:
     environment:
+      BTCPAY_XMR_BACKEND: monero-lws-server
       BTCPAY_XMR_DAEMON_URI: http://monerod:18081
-      BTCPAY_XMR_WALLET_DAEMON_URI: http://monerod_wallet:18082
-      BTCPAY_XMR_WALLET_DAEMON_WALLETDIR: /root/xmr_wallet
+      BTCPAY_XMR_LWS_URI: http://lws:18443
+      BTCPAY_XMR_LWS_ADMIN_URI: http://lws:18444/
+      BTCPAY_XMR_LWS_ADMIN_KEY_FILE: /auth/admin.key
+      BTCPAY_XMR_LWS_ZMQ_URI: tcp://lws:15556
     volumes:
-      - "xmr_wallet:/root/xmr_wallet"
+      - "xmr_lws_admin:/auth:ro"
+    depends_on:
+      lws-init:
+        condition: service_completed_successfully
+
 volumes:
-  xmr_wallet:
   xmr_data:
+  xmr_lws_data:
+  xmr_lws_admin:
