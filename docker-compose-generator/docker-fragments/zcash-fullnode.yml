@@ -2,7 +2,7 @@ services:
   zkool_graphql:
     restart: unless-stopped
     init: true
-    image: hhanh00/zkool-graphql:6.37.0
+    image: hhanh00/zkool-graphql:6.42.0
     depends_on:
       - lightwalletd
     command:
@@ -37,7 +37,7 @@ services:
 
   zebra:
     container_name: zebra
-    image: zfnd/zebra:7.1.0
+    image: zfnd/zebra:8.0.1
     restart: unless-stopped
     deploy:
       resources:
@@ -54,7 +54,7 @@ services:
       - "8232"
 
   lightwalletd:
-    image: electriccoinco/lightwalletd:v0.6.3
+    image: electriccoinco/lightwalletd:v0.7.0
     platform: linux/amd64
     depends_on:
       zebra:
