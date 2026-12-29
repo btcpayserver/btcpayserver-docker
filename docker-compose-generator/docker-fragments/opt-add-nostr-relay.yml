@@ -8,6 +8,9 @@ services:
     environment:
       NOSTR_CONNECTIONSTRINGS__RelayDatabase: User ID=postgres;Host=postgres;Port=5432;Database=nnostr
       ASPNETCORE_URLS: "http://0.0.0.0:80"
+    networks:
+      - default
+      - postgres
     links:
       - postgres
       - btcpayserver

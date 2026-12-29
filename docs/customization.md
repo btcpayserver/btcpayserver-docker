@@ -31,6 +31,16 @@ The command preserves other selected fragments. Remove the custom fragment with:
 btcpay-fragments remove opt-save-storage.custom
 ```
 
+## PostgreSQL Access
+
+PostgreSQL is only on the internal `postgres` network. If a custom service
+connects to the shared database, add `networks: [default, postgres]` to that
+service so it can also reach the rest of the stack. A `links` or `depends_on`
+entry alone does not grant access.
+
+Only attach trusted services. The default PostgreSQL configuration allows
+clients to connect as the `postgres` superuser without a password.
+
 ## Fragment Metadata
 
 See [Declare Relationships](./development.md#declare-relationships) for the

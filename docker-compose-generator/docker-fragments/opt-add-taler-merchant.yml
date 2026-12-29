@@ -14,5 +14,8 @@ services:
       TALER_MERCHANT_DB_NAME: talermerchant${NBITCOIN_NETWORK:-regtest}
     expose:
       - "9966"
+    networks:
+      - default
+      - postgres
     links:
       - postgres

@@ -4,11 +4,17 @@ services:
     container_name: generated_postgres_1
     shm_size: 256mb
     image: btcpayserver/postgres:18.7
+    networks:
+      - postgres
     command: [ "-c", "random_page_cost=1.0", "-c", "shared_preload_libraries=pg_stat_statements" ]
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     volumes:
       - "postgres_datadir:/var/lib/postgresql"
+
+networks:
+  postgres:
+    internal: true
 
 volumes:
   postgres_datadir:

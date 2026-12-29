@@ -1,5 +1,8 @@
 services:
   zammad-backup:
+    networks:
+      - default
+      - postgres
     command: ["zammad-backup"]
     depends_on:
       - zammad-railsserver
@@ -26,6 +29,9 @@ services:
       - elasticsearch-data:/usr/share/elasticsearch/data
 
   zammad-init:
+    networks:
+      - default
+      - postgres
     command: ["zammad-init"]
     depends_on:
       - postgres
@@ -66,6 +72,9 @@ services:
       - zammad-data:/opt/zammad
 
   zammad-railsserver:
+    networks:
+      - default
+      - postgres
     command: ["zammad-railsserver"]
     depends_on:
       - zammad-memcached
@@ -80,6 +89,9 @@ services:
       - zammad-data:/opt/zammad
 
   zammad-scheduler:
+    networks:
+      - default
+      - postgres
     command: ["zammad-scheduler"]
     depends_on:
       - zammad-memcached
@@ -94,6 +106,9 @@ services:
       - zammad-data:/opt/zammad
 
   zammad-websocket:
+    networks:
+      - default
+      - postgres
     command: ["zammad-websocket"]
     depends_on:
       - zammad-memcached
