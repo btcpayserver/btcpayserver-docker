@@ -64,7 +64,11 @@ jobs:
           nginx_image="$(tests/docker-fragment-image.sh nginx)"
           docker run --rm -v "$PWD/nginx/routes:/etc/nginx/routes:ro" -v "$PWD/tests/nginx-routes.conf:/etc/nginx/nginx.conf:ro" "$nginx_image" nginx -t
       - name: Test installation
+        id: install
         run: sudo .github/scripts/test-install.sh
+      - name: Show BTCPay service logs on installation failure
+        if: failure() && steps.install.outcome == 'failure'
+        run: sudo journalctl -b -u btcpayserver.service -n 100 --no-pager
 
   publish-documentation:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
