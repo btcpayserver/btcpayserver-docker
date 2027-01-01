@@ -397,17 +397,6 @@ version_gt() (
 )
 
 docker_update() {
-    if [[ "$(uname -m)" == "armv7l" ]] && cat "/etc/os-release" 2>/dev/null | grep -q "VERSION_CODENAME=buster" 2>/dev/null; then
-        if [[ "$(apt list libseccomp2 2>/dev/null)" == *" 2.3"* ]]; then
-            echo "Outdated version of libseccomp2, updating... (see: https://blog.samcater.com/fix-workaround-rpi4-docker-libseccomp2-docker-20/)"
-            # https://blog.samcater.com/fix-workaround-rpi4-docker-libseccomp2-docker-20/
-            apt-key adv --keyserver keyserver.ubuntu.com --recv-keys 04EE7237B7D453EC 648ACFD622F3D138 0E98404D386FA1D9 6ED0E7B82643E131
-            echo 'deb http://httpredir.debian.org/debian buster-backports main contrib non-free' | sudo tee -a /etc/apt/sources.list.d/debian-backports.list
-            apt update
-            apt install libseccomp2 -t buster-backports
-        fi
-    fi
-
     if $HAS_DOCKER; then
         docker_version="$(docker version -f "{{ .Server.Version }}")"
         if version_gt "20.10.10" "$docker_version"; then
