@@ -189,7 +189,13 @@ tar() {
   fi
   command tar "$@"
 }
-export -f id docker docker-compose tar
+find() {
+  if [ "$BACKUP_TEST_FAILURE" = inspect-secrets ]; then
+    return 1
+  fi
+  command find "$@"
+}
+export -f id docker docker-compose tar find
 
 included_files=(
   generated_btcpay_datadir/_data/settings.config
@@ -360,7 +366,7 @@ for BACKUP_TEST_MODE in backup migrate; do
       export BTCPAY_BACKUP_PASSPHRASE=backup-test-passphrase
       output_path="$backup_path.gpg"
     fi
-    failures=(postgres-ready postgres-dump mariadb-ready mariadb-dump initial-stop archive validation)
+    failures=(postgres-ready postgres-dump mariadb-ready mariadb-dump initial-stop inspect-secrets archive validation)
     if [ "$BACKUP_TEST_MODE" = migrate ]; then
       failures+=(postgres-start mariadb-start archive-stop)
     fi

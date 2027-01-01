@@ -425,7 +425,10 @@ fi
 if ! chmod 700 -- "$btcpay_dir/secrets"; then
   fail "Could not secure the secrets directory."
 fi
-if [ -n "$(find "$btcpay_dir/secrets" -type l -print -quit)" ]; then
+if ! link=$(find "$btcpay_dir/secrets" -type l -print -quit); then
+  fail "Could not inspect the secrets directory."
+fi
+if [ -n "$link" ]; then
   fail "The secrets directory must not contain symlinks."
 fi
 archive_entries+=(-C "$btcpay_dir" secrets)

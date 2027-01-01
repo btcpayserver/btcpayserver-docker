@@ -322,6 +322,37 @@ assert_imports() {
     "$RESTORE_TEST_VOLUMES/generated_btcpay_datadir/_data/settings.config" || fail_test 'settings were not restored'
 }
 
+# Reject the entire archive before shutdown if even one volume is invalid.
+for invalid in other_project .hidden 'generated_bad name' linked-root linked-data; do
+  new_case
+  make_fixture routine none
+  case "$invalid" in
+    linked-root) ln -s generated_btcpay_datadir "$fixture_dir/volumes/generated_extra" ;;
+    linked-data)
+      mkdir "$fixture_dir/volumes/generated_extra"
+      ln -s ../generated_btcpay_datadir/_data "$fixture_dir/volumes/generated_extra/_data"
+      ;;
+    *) fixture_file "volumes/$invalid/_data/settings" ;;
+  esac
+  pack_archive
+  expect_failure "$archive_path"
+  grep -Fq 'Docker volume' "$case_dir/restore.log" || fail_test "expected volume rejection for $invalid"
+  assert_untouched
+done
+
+new_case
+make_fixture routine none
+fixture_file secrets/example
+pack_archive
+(
+  find() { return 1; }
+  export -f find
+  expect_failure "$archive_path"
+  grep -Fq 'Could not inspect the backup secrets directory' "$case_dir/restore.log" ||
+    fail_test 'expected secrets inspection failure'
+  assert_untouched
+)
+
 # WooCommerce needs either a dump or an archived database volume. Refuse
 # incomplete archives before stopping or overwriting the destination.
 for scenario in missing-dump legacy-volume dump no-woocommerce config-failure; do

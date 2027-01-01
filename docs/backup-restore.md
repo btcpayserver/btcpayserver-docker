@@ -233,6 +233,11 @@ compatible checkout and run setup with the intended network, chains, Lightning
 implementation, and fragments. Restore requires the saved environment profile,
 generated Compose file, and `generated_btcpay_datadir` Docker volume to exist.
 
+Before stopping services, restore checks that `volumes/` contains only
+`generated_*` Docker volume directories. Volume roots and their `_data`
+directories must be real directories, not symbolic links. Both backup and
+restore stop if they cannot finish checking the secrets directory.
+
 ### Prepare an empty Bitcoin LND destination
 
 On a new destination, configure the same deployment options as the source and use the setup script's `--install-only` option to avoid starting LND:

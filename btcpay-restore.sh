@@ -399,14 +399,36 @@ fi
 if [ ! -d "volumes" ]; then
   fail "The volumes directory does not exist in the backup."
 fi
+# Match the generated_* volume layout written by btcpay-backup.sh. Check
+# the complete selection before stopping services, including hidden entries.
+shopt -s dotglob nullglob
+volume_entries=(volumes/*)
+shopt -u dotglob nullglob
+if [ "${#volume_entries[@]}" -eq 0 ]; then
+  fail "The backup does not contain any Docker volumes."
+fi
+for volume in "${volume_entries[@]}"; do
+  if ! [[ "${volume#volumes/}" =~ ^generated_[a-zA-Z0-9_.-]+$ ]]; then
+    fail "The backup contains an unexpected Docker volume name."
+  fi
+  if [ -L "$volume" ] || [ ! -d "$volume" ] || [ -L "$volume/_data" ] ||
+      { [ -e "$volume/_data" ] && [ ! -d "$volume/_data" ]; }; then
+    fail "Invalid Docker volume directory (symlinks are not allowed): $restore_dir/$volume"
+  fi
+done
 if [ -L "secrets" ]; then
   fail "The backup secrets directory must not be a symlink."
 fi
 if [ -e "secrets" ] && [ ! -d "secrets" ]; then
   fail "The backup secrets path is not a directory."
 fi
-if [ -d "secrets" ] && [ -n "$(find "secrets" -type l -print -quit)" ]; then
-  fail "The backup secrets directory must not contain symlinks."
+if [ -d "secrets" ]; then
+  if ! link=$(find secrets -type l -print -quit); then
+    fail "Could not inspect the backup secrets directory."
+  fi
+  if [ -n "$link" ]; then
+    fail "The backup secrets directory must not contain symlinks."
+  fi
 fi
 if [ -d "secrets" ] && { [ -e "$btcpay_dir/secrets" ] || [ -L "$btcpay_dir/secrets" ]; }; then
   fail "The destination secrets path already exists. Remove it before restoring this backup."
@@ -544,12 +566,6 @@ if ! mkdir -p -- "$volumes_dir"; then
 fi
 # Overlay the backup so intentionally excluded blockchain data remains intact.
 # Replace existing files rather than writing through container-created symlinks.
-shopt -s dotglob nullglob
-volume_entries=(volumes/*)
-shopt -u dotglob nullglob
-if [ "${#volume_entries[@]}" -eq 0 ]; then
-  fail "The backup does not contain any Docker volumes."
-fi
 if ! cp -a --remove-destination -- "${volume_entries[@]}" "$volumes_dir/"; then
   fail "Restoring volumes failed. Please check the error above."
 fi
